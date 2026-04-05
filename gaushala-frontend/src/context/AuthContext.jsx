@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async (email, password) => {
-      const res = await api('/users/login', {
+      const res = await api('/auth/login', {
         method: 'POST',
         body: { email, password },
       });
@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(
     async (name, email, password) => {
-      const res = await api('/users/register', {
+      const res = await api('/auth/register', {
         method: 'POST',
         body: { name, email, password },
       });

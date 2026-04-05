@@ -1,4 +1,20 @@
-const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+/**
+ * API base must include the /api prefix (e.g. https://api.example.com/api).
+ * Set VITE_API_URL in .env — required for production builds.
+ * In dev, if unset, defaults to "/api" (use Vite proxy — see vite.config.js).
+ */
+function getApiBase() {
+  const raw = import.meta.env.VITE_API_URL;
+  if (raw != null && String(raw).trim() !== '') {
+    return String(raw).replace(/\/$/, '');
+  }
+  if (import.meta.env.DEV) {
+    return '/api';
+  }
+  throw new Error(
+    'VITE_API_URL is not set. Add it to .env before building (e.g. VITE_API_URL=https://your-api.com/api).'
+  );
+}
 
 export function getToken() {
   return localStorage.getItem('gaushala_token');
@@ -11,8 +27,10 @@ export function setToken(token) {
 
 /**
  * JSON fetch to the Gaushala API. Attaches JWT when present.
+ * Uses import.meta.env.VITE_API_URL as the base URL.
  */
 export async function api(path, options = {}) {
+  const base = getApiBase();
   const headers = { ...options.headers };
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
